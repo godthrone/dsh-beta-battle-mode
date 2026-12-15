@@ -1,6 +1,6 @@
 {
   "name": "dsh-beta-battle-mode",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "BETA battle mode for DeepSeek Harness — a commander-led agent cluster (commander, executors, reviewers) whose context is rebuilt from the project's work log instead of an expensive summarization call",
   "type": "module",
   "license": "MIT",
@@ -20,7 +20,7 @@
     "LICENSE"
   ],
   "engines": {
-    "dsh": ">=0.2.0"
+    "dsh": ">=0.3.0-rc.2 <0.4.0"
   },
   "dsh": {
     "bundle": {

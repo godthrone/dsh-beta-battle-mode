@@ -53,12 +53,13 @@ dsh plugin --profile web add github:godthrone/dsh-beta-battle-mode
 
 ## 三条硬约束（重要）
 
-### 1. 它不写死适配哪个 DSH 版本
+### 1. 适配范围写在 `engines.dsh` 里，版本号跟着 DSH 的 `0.x` 走
 
-`engines.dsh` 只有下界（`>=0.2.0`），没有上界。插件运行时会**从你正在跑的 DSH 安装里加载所有 `@deepseek-ai/*` 依赖**（不是从自己的 `node_modules`），所以：
+`engines.dsh` 是 `>=0.3.0-rc.2 <0.4.0`：**0.3.x 只适配 DSH 0.3.x**。装到别的宿主上，DSH 会直接拒绝加载并打印具体原因，而不是"装上了却少几个工具"。
 
-- DSH 升级 → 插件自动跟着用新版本；
-- API 真不兼容 → 启动时报明确的错，而不是静默半残：
+插件运行时会**从你正在跑的 DSH 安装里加载所有 `@deepseek-ai/*` 依赖**（不是从自己的 `node_modules`），所以同一条 `0.x` 线上的小版本升级（DSH 0.3.1、0.3.5……）不需要重装插件；跨线（DSH 0.4.0）则要等对应的插件版本（0.4.x）。
+
+API 真不兼容时，启动会报明确的错，而不是静默半残：
 
 ```
 compaction: 无法初始化：@deepseek-ai/dsh-compaction-basic 0.2.1-rc.2 缺少必需方法 compactNow；
@@ -144,13 +145,18 @@ DSH 的层叠顺序是 **bundle 层 → 你的 profile patch 层**。直接改�
 
 ## 版本
 
-我们跟自己的语义化版本走，不追 DSH 的版本号：
+版本号与 DSH 的主次版本对齐：**BETA `0.x.y` ↔ DSH `0.x`**，最后一位各自演进、互不对应。
 
-| 我们的版本 | 含义 |
-|---|---|
-| 0.1.x | 首个公开版本 |
-| 0.2.x | 提示词改为「最小功能 + 最大秩序」，减法不再以"可逆任务"为前提 |
-| 0.3.x | 新增用户原话台账 + `ledger_search` / `ledger_show`；指挥官、执行者、审查者在决策/改代码/复核前都先查台账 |
+| BETA 版本 | 适配的 DSH | 说明 |
+|---|---|---|
+| 0.1.x | 0.2.x | 首个公开版本 |
+| 0.2.x | 0.2.x | 提示词改为「最小功能 + 最大秩序」，减法不再以"可逆任务"为前提 |
+| 0.3.0 – 0.3.2 | 0.2.x | 新增用户原话台账 + `ledger_search` / `ledger_show`；仍用 `dsh-tool-subagent-control/list-agents` 子路径 |
+| **0.3.3+** | **0.3.x** | `list_agents` 并入主入口（0.3.0 删了这个子路径导出）；清掉 0.3.0 已移除的 `backgroundMode` 配置键 |
+
+为什么 0.3.2 和 0.3.3 只差一个补丁号却换了宿主大版本：DSH 0.3.0 删掉了一个子路径导出，而 0.2.x 又没把 `list_agents` 并进主入口，同一份 patch 不可能两边都成立。我们把这条边界写进 `engines.dsh`，装错会直接报错，不会静默缺工具。
+
+**不适配怎么办**：建议开一个创造模式会话，让它读 `node_modules/dsh-beta-battle-mode/cordis.patch.yml`，按你的 DSH 版本改一遍、写进你自己的 profile 层——这是 AI 时代的特点：适配成本已经不在上游了（狗头）。
 
 ## License
 
